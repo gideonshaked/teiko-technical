@@ -1,0 +1,109 @@
+# Miraclib trial: immune cell populations
+
+This project loads `cell-count.csv` into SQLite, answers Bob's questions about the trial, and shows the results in an interactive dashboard.
+
+## Running it
+
+In GitHub Codespaces, or any environment with Python 3.10 or later:
+
+```bash
+make setup      # install dependencies
+make pipeline   # build cell_counts.db and write every result to outputs/
+make dashboard  # serve the dashboard on port 8501
+```
+
+Set `PYTHON` if your interpreter has another name, as in `make pipeline PYTHON=python3`.
+
+## Dashboard
+
+Link: <http://localhost:8501> once `make dashboard` is running.
+In Codespaces, open port 8501 from the Ports tab.
+
+The dashboard has three tabs, one for each of Parts 2 to 4.
+
+## Results
+
+### Part 2: frequency of each cell type
+
+`outputs/frequency_table.csv` holds 52,500 rows, one for each of the five populations in each of the 10,500 samples.
+
+### Part 3: responders and non-responders
+
+**No population differs significantly between responders and non-responders after correction for multiple testing.**
+The comparison covers 331 responders and 325 non-responders, all melanoma patients given miraclib, using PBMC samples only.
+
+| Population | Median, responders (%) | Median, non-responders (%) | AUC | p | q |
+|---|---|---|---|---|---|
+| B cell | 9.67 | 9.84 | 0.48 | 0.346 | 0.432 |
+| CD8 T cell | 24.90 | 25.01 | 0.49 | 0.622 | 0.622 |
+| CD4 T cell | 30.21 | 29.82 | 0.56 | 0.012 | 0.062 |
+| NK cell | 14.74 | 14.96 | 0.47 | 0.127 | 0.317 |
+| Monocyte | 19.79 | 20.28 | 0.47 | 0.264 | 0.432 |
+
+CD4 T cells come closest.
+Responders have slightly more of them, and the unadjusted p-value is below 0.05, but the adjusted value is not.
+The AUC of 0.56 also means that CD4 T cell frequency alone would barely beat a coin toss at picking out responders.
+At day 0, the only timepoint that could guide a treatment decision, no population shows a difference (every q is 0.89).
+Bob should treat CD4 T cells as a hypothesis to test in another cohort, not as a predictor.
+
+Method:
+
+- Each patient gave three samples, on days 0, 7 and 14. Samples from one patient are not independent, so the main analysis averages them into one value per patient.
+- Each population gets a two-sided Mann-Whitney U test, which does not assume normal data.
+- The q-values are Benjamini-Hochberg adjusted over the five populations, and the threshold is q < 0.05.
+- AUC is the chance that a random responder has a higher frequency than a random non-responder. A value of 0.5 means no separation.
+
+The same tests on each day separately, and on all samples pooled, also find nothing significant.
+Those results are in `outputs/responder_statistics.csv` and in the dashboard.
+The boxplot is `outputs/responder_boxplot.png`.
+
+### Part 4: baseline subset
+
+The database holds 656 baseline PBMC samples from melanoma patients given miraclib, one per patient.
+
+| Group | Count |
+|---|---|
+| Samples in prj1 | 384 |
+| Samples in prj3 | 272 |
+| Responders | 331 |
+| Non-responders | 325 |
+| Males | 344 |
+| Females | 312 |
+
+Male melanoma responders average **10206.15** B cells at day 0, over all treatments and sample types.
+
+## Database schema
+
+`schema.sql` defines three tables and a view.
+
+| Object | One row per | Contents |
+|---|---|---|
+| `subjects` | patient | project, condition, age, sex, treatment, response |
+| `samples` | biological sample | patient, sample type, days from treatment start |
+| `cell_counts` | population in a sample | cell count |
+| `cell_frequencies` (view) | population in a sample | total count and percentage |
+
+Patient attributes never vary between a patient's samples, so they are stored once in `subjects`, where two samples cannot disagree about them.
+`response` is empty for the healthy subjects, who received no treatment.
+
+Populations are rows rather than columns.
+A new population in a larger panel needs new rows, not a schema change, and one query computes frequencies for any number of populations.
+The view keeps the frequency calculation in one place for the pipeline and the dashboard.
+
+With hundreds of projects and thousands of samples, the same tables hold up.
+The indexes cover the lookups that Parts 3 and 4 make, by condition and treatment and from patient to sample.
+Project details such as site or sponsor would go in a `projects` table keyed on `project_id`.
+Many people writing at once would call for a server database such as PostgreSQL, and the schema would carry over with little change.
+
+## Code structure
+
+| File | Role |
+|---|---|
+| `load_data.py` | builds the database from the CSV, using only the standard library |
+| `schema.sql` | tables, indexes and view |
+| `analysis.py` | every query and statistical test, and the script that writes `outputs/` |
+| `figures.py` | draws the boxplot from its CSV in `outputs/` |
+| `dashboard.py` | Streamlit interface |
+
+The dashboard calls the same functions in `analysis.py` as the pipeline, so the two cannot report different numbers.
+The filtering happens in SQL, and pandas and SciPy handle the statistics.
