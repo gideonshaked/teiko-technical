@@ -75,10 +75,10 @@ def compare_responders(frequencies):
                     "p_value": float(result.pvalue),
                 }
             )
-        q_values = false_discovery_control([r["p_value"] for r in day_rows], method="bh")
-        for row, q_value in zip(day_rows, q_values):
-            row["q_value"] = float(q_value)
-            row["significant"] = bool(q_value < ALPHA)
+        adjusted = false_discovery_control([r["p_value"] for r in day_rows], method="bh")
+        for row, adjusted_p in zip(day_rows, adjusted):
+            row["adjusted_p_value"] = float(adjusted_p)
+            row["significant"] = bool(adjusted_p < ALPHA)
             rows.append(row)
     return pd.DataFrame(rows)
 

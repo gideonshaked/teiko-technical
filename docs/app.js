@@ -199,7 +199,7 @@ function showResponders(data) {
         `${s.non_responder_mean.toFixed(2)}%`,
         `${sign(s.difference)}% (${sign(s.ci_low)}%, ${sign(s.ci_high)}%)`,
         s.p_value.toFixed(4),
-        s.q_value.toFixed(4),
+        s.adjusted_p_value.toFixed(4),
         s.significant ? "Yes" : "No",
       ];
       return active === "all" ? [`Day ${s.day}`, ...cells] : cells;
