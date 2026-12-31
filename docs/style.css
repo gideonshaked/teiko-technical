@@ -8,7 +8,6 @@ body { margin: 0; color: var(--ink); background: var(--page); font: 16px/1.5 "IB
 .bar, main { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 header { padding: 28px 0; color: #fff; background: var(--band); }
 .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
-.bar p { margin: 4px 0 0; color: #b5cdd4; }
 .bar a { padding: 8px 14px; border: 1px solid #5d8390; border-radius: 6px; color: #fff; text-decoration: none; }
 .bar a:hover { border-color: #fff; }
 .bar a:focus-visible { outline-color: #fff; }
