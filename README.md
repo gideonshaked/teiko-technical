@@ -29,8 +29,11 @@ Override the interpreter with `PYTHON=python3` if needed (e.g., `make setup PYTH
 
 `make pipeline` generates:
 
-- `cell_counts.db` — SQLite database (`subjects`, `samples`, `cell_counts`, and `cell_frequencies` view)
-- `outputs/part2/frequency_table.csv` — relative frequencies across all 10,500 samples (52,500 rows)
-- `outputs/part3/responder_statistics.csv` & `outputs/part3/responder_boxplot.png` — per-day Welch's t-tests (within-day Benjamini-Hochberg adjusted) and boxplots for melanoma PBMC samples on miraclib
-- `outputs/part4/` — baseline melanoma PBMC miraclib subset CSV and project/response/sex summary counts
-- `docs/data.json` & `docs/responder_boxplot.png` — static assets backing the dashboard
+| Path | Description |
+|---|---|
+| `cell_counts.db` | SQLite database (`subjects`, `samples`, `cell_counts`, and `cell_frequencies` view) |
+| `outputs/part2/frequency_table.csv` | Relative frequencies across all 10,500 samples (52,500 rows) |
+| `outputs/part3/responder_statistics.csv` | Per-day Welch's t-tests with within-day Benjamini-Hochberg adjustment (melanoma, miraclib, PBMC) |
+| `outputs/part3/responder_boxplot.png` | Responder vs. non-responder relative frequency boxplots across days 0, 7, and 14 |
+| `outputs/part4/` | Baseline melanoma PBMC miraclib subset CSV and project, response, and sex summary counts |
+| `docs/data.json`, `docs/responder_boxplot.png` | Static assets backing the dashboard |
