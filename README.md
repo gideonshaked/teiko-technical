@@ -16,7 +16,7 @@ Set `PYTHON` if your interpreter has another name, as in `make pipeline PYTHON=p
 
 ## Dashboard
 
-**<https://gideonshaked.com/teiko-technical/>**
+**<https://gideonshaked.github.io/teiko-technical/>**
 
 It shows the results of Parts 2 to 4, with filters for each.
 `make dashboard` serves the same page at <http://localhost:8501>.
