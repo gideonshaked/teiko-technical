@@ -1,15 +1,12 @@
 """Part 3: compare population frequencies between miraclib responders and non-responders."""
 
-import warnings
-
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
-import statsmodels.formula.api as smf
-from scipy.stats import false_discovery_control
+from scipy.stats import false_discovery_control, ttest_ind
 
 from load_data import POPULATIONS, ROOT
 from src.database import query
@@ -19,9 +16,7 @@ BOXPLOT_PATH = OUTPUT_DIR / "responder_boxplot.png"
 STATISTICS_PATH = OUTPUT_DIR / "responder_statistics.csv"
 
 ALPHA = 0.05
-
 DAYS = [0, 7, 14]
-MODEL = "percentage ~ C(response) * C(day) + age + sex + project"
 
 TITLE = "Immune cell frequencies in melanoma patients given miraclib (PBMC samples)"
 LABELS = {
@@ -39,7 +34,7 @@ def responder_frequencies():
     """Frequencies in PBMC samples from melanoma patients given miraclib."""
     return query(
         """
-        SELECT su.subject_id AS subject, su.response, su.age, su.sex, su.project_id AS project,
+        SELECT su.subject_id AS subject, su.response,
                sa.time_from_treatment_start AS day, f.sample, f.population, f.percentage
         FROM cell_frequencies f
         JOIN samples sa ON sa.sample_id = f.sample
@@ -52,38 +47,40 @@ def responder_frequencies():
 
 
 def compare_responders(frequencies):
-    """Linear mixed model per population, with a random intercept for each patient.
+    """Two-sided Welch's t-test per population on each day, with within-day BH adjustment.
 
-    The model uses all three samples from a patient without treating them as
-    independent, lets the difference between the groups change from day to day, and
-    adjusts it for age, sex and project. A Wald test asks whether they differ on any day.
-    P-values are Benjamini-Hochberg adjusted over the populations.
+    Each patient appears once per day, so observations within a day are independent.
+    P-values are Benjamini-Hochberg adjusted across the five populations within each day.
     """
-    response = "C(response)[T.yes]"
-    changes = [f"{response}:C(day)[T.{day}]" for day in DAYS[1:]]
     rows = []
-    for population in POPULATIONS:
-        data = frequencies[frequencies["population"] == population]
-        with warnings.catch_warnings():
-            # statsmodels warns when the variance between patients is estimated as zero,
-            # which is a valid fit: samples from one patient are then no more alike than
-            # samples from different patients.
-            warnings.simplefilter("ignore")
-            fit = smf.mixedlm(MODEL, data, groups=data["subject"]).fit()
-        test = fit.wald_test(", ".join(f"{term} = 0" for term in [response, *changes]), scalar=True)
-        differences = [fit.params[response], *(fit.params[response] + fit.params[changes])]
-        rows.append(
-            {
-                "population": population,
-                **{f"difference_day_{day}": value for day, value in zip(DAYS, differences)},
-                "wald_chi2": float(test.statistic),
-                "p_value": float(test.pvalue),
-            }
-        )
-    statistics = pd.DataFrame(rows)
-    statistics["q_value"] = false_discovery_control(statistics["p_value"], method="bh")
-    statistics["significant"] = statistics["q_value"] < ALPHA
-    return statistics
+    for day in DAYS:
+        day_data = frequencies[frequencies["day"] == day]
+        day_rows = []
+        for population in POPULATIONS:
+            pop_data = day_data[day_data["population"] == population]
+            responders = pop_data.loc[pop_data["response"] == "yes", "percentage"]
+            non_responders = pop_data.loc[pop_data["response"] == "no", "percentage"]
+            result = ttest_ind(responders, non_responders, equal_var=False)
+            ci = result.confidence_interval(confidence_level=0.95)
+            day_rows.append(
+                {
+                    "day": day,
+                    "population": population,
+                    "responder_mean": float(responders.mean()),
+                    "non_responder_mean": float(non_responders.mean()),
+                    "difference": float(responders.mean() - non_responders.mean()),
+                    "ci_low": float(ci.low),
+                    "ci_high": float(ci.high),
+                    "t_statistic": float(result.statistic),
+                    "p_value": float(result.pvalue),
+                }
+            )
+        q_values = false_discovery_control([r["p_value"] for r in day_rows], method="bh")
+        for row, q_value in zip(day_rows, q_values):
+            row["q_value"] = float(q_value)
+            row["significant"] = bool(q_value < ALPHA)
+            rows.append(row)
+    return pd.DataFrame(rows)
 
 
 def draw_boxplot(frequencies):
@@ -119,7 +116,7 @@ def main():
         f"Part 3: {patients['yes']} responders and {patients['no']} non-responders "
         "(melanoma, miraclib, PBMC)"
     )
-    print(statistics.round(3).to_string(index=False))
+    print(statistics.round(4).to_string(index=False))
     print(f"Table: {STATISTICS_PATH.relative_to(ROOT)}")
     print(f"Boxplot: {BOXPLOT_PATH.relative_to(ROOT)}\n")
 

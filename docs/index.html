@@ -7,9 +7,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.6/dist/katex.min.css">
 <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/katex@0.19.6/dist/katex.min.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -51,12 +49,8 @@
   <section id="part3">
     <h2>Part 3: Immune cells in responders vs. non-responders</h2>
     <img src="responder_boxplot.png" alt="Boxplots of the relative frequency of five immune cell populations on days 0, 7 and 14. The boxes for responders and non-responders overlap almost completely.">
-    <p>To test whether responders and non-responders differ, each cell population gets its own linear mixed model. Each patient gave three samples, and each sample is a separate observation, with no averaging. For sample <span class="tex">j</span> from patient <span class="tex">i</span>:</p>
-    <div class="tex">\begin{aligned}
-      \text{percentage}_{ij} = \beta_0 &amp;+ \beta_1\,\text{response}_i + \beta_2\,\text{day}_{ij} + \beta_3\,(\text{response}_i \times \text{day}_{ij}) \\
-      &amp;+ \beta_4\,\text{age}_i + \beta_5\,\text{sex}_i + \beta_6\,\text{project}_i + u_i + \varepsilon_{ij}
-    \end{aligned}</div>
-    <p>The term <span class="tex">u_i</span> is shared by all samples from patient <span class="tex">i</span>, so the model knows they belong together. The p-value tests whether <span class="tex">\beta_1 = \beta_3 = 0</span>, meaning response makes no difference on any day. The adjusted p-value corrects for testing five populations (Benjamini-Hochberg).</p>
+    <p>Each patient gave one PBMC sample on days 0, 7 and 14, so we compare responders and non-responders separately on each day using a two-sided Welch's t-test for each population. P-values are Benjamini-Hochberg adjusted across the five populations within each day.</p>
+    <p>No population differs significantly at baseline (day 0), so baseline frequencies do not predict response before treatment. On day 7, CD4 T cells are marginally higher in responders (+1.03 percentage points, adjusted p = 0.0498), a small borderline difference that does not persist on day 14.</p>
     <div id="statistics-table"></div>
     <p class="note" id="statistics-note"></p>
   </section>

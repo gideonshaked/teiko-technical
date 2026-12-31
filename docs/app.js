@@ -181,23 +181,36 @@ function showFrequencies(data) {
 function showResponders(data) {
   const labels = Object.fromEntries(data.populations);
   const { patients, statistics } = data.responders;
-  for (const math of document.querySelectorAll(".tex")) {
-    katex.render(math.textContent, math, { displayMode: math.tagName === "DIV" });
-  }
-  $("statistics-table").replaceChildren(
-    table(
-      ["Population", "p-value", "Adjusted p-value", "Significant"],
-      statistics.map((s) => [
+  const days = [...new Set(statistics.map((s) => s.day))];
+  const sign = (x) => (x >= 0 ? `+${x.toFixed(2)}` : x.toFixed(2));
+  const dayTitle = (day) => (day === 0 ? "Day 0 (baseline)" : `Day ${day}`);
+  const blocks = days.map((day) => {
+    const rows = statistics
+      .filter((s) => s.day === day)
+      .map((s) => [
         labels[s.population],
-        s.p_value.toFixed(3),
-        s.q_value.toFixed(3),
+        `${s.responder_mean.toFixed(2)}%`,
+        `${s.non_responder_mean.toFixed(2)}%`,
+        `${sign(s.difference)} pp (${sign(s.ci_low)}, ${sign(s.ci_high)})`,
+        s.p_value.toFixed(4),
+        s.q_value.toFixed(4),
         s.significant ? "Yes" : "No",
-      ]),
-    ),
-  );
+      ]);
+    const block = element("div");
+    block.append(
+      element("h3", dayTitle(day)),
+      table(
+        ["Population", "Responders", "Non-responders", "Difference (95% CI)", "p-value", "Adjusted p-value", "Significant"],
+        rows,
+      ),
+    );
+    return block;
+  });
+  $("statistics-table").replaceChildren(...blocks);
   $("statistics-note").textContent =
-    `${patients.yes} responders and ${patients.no} non-responders. ` +
-    "A difference is significant when the adjusted p-value is below 0.05.";
+    `${patients.yes} responders and ${patients.no} non-responders per day. ` +
+    "Values are group means; difference is responders minus non-responders in percentage points (pp). " +
+    "Significant when the within-day Benjamini-Hochberg adjusted p-value is below 0.05.";
 }
 
 function showSubsets(data) {

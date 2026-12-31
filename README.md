@@ -31,28 +31,37 @@ It holds 52,500 rows, one for each of the five populations in each of the 10,500
 
 ### Part 3: responders and non-responders
 
-**No population differs significantly between responders and non-responders after correction for multiple testing.**
-The comparison covers 331 responders and 325 non-responders, all melanoma patients given miraclib, using PBMC samples only.
+**No population differs significantly at baseline (day 0); on day 7, CD4 T cells are marginally higher in responders (+1.03 percentage points, within-day adjusted p = 0.0498).**
+The comparison covers 331 responders and 325 non-responders on each day (days 0, 7 and 14), all melanoma patients given miraclib, using PBMC samples only.
 
-| Population | p-value | Adjusted p-value | Significant |
-|---|---|---|---|
-| B cell | 0.030 | 0.076 | No |
-| CD8 T cell | 0.938 | 0.938 | No |
-| CD4 T cell | 0.012 | 0.060 | No |
-| NK cell | 0.416 | 0.693 | No |
-| Monocyte | 0.789 | 0.938 | No |
+| Day | Population | Responders | Non-responders | Difference (95% CI) | p-value | Adjusted p-value | Significant |
+|---:|---|---:|---:|---|---:|---:|---|
+| 0 | B cell | 10.09% | 9.77% | +0.31 pp (-0.18, +0.80) | 0.2115 | 0.8447 | No |
+| 0 | CD8 T cell | 24.82% | 25.00% | -0.18 pp (-0.91, +0.54) | 0.6194 | 0.8751 | No |
+| 0 | CD4 T cell | 29.98% | 29.83% | +0.14 pp (-0.61, +0.90) | 0.7085 | 0.8751 | No |
+| 0 | NK cell | 15.22% | 15.17% | +0.05 pp (-0.55, +0.65) | 0.8751 | 0.8751 | No |
+| 0 | Monocyte | 19.90% | 20.22% | -0.32 pp (-0.98, +0.34) | 0.3379 | 0.8447 | No |
+| 7 | B cell | 9.75% | 10.11% | -0.36 pp (-0.86, +0.13) | 0.1498 | 0.2710 | No |
+| 7 | CD8 T cell | 24.80% | 24.90% | -0.10 pp (-0.80, +0.59) | 0.7720 | 0.7720 | No |
+| 7 | CD4 T cell | 30.75% | 29.72% | +1.03 pp (+0.25, +1.81) | 0.0100 | 0.0498 | Yes |
+| 7 | NK cell | 14.66% | 15.09% | -0.43 pp (-1.04, +0.17) | 0.1626 | 0.2710 | No |
+| 7 | Monocyte | 20.05% | 20.18% | -0.13 pp (-0.78, +0.51) | 0.6852 | 0.7720 | No |
+| 14 | B cell | 9.56% | 10.11% | -0.55 pp (-1.04, -0.05) | 0.0310 | 0.1508 | No |
+| 14 | CD8 T cell | 25.03% | 24.93% | +0.10 pp (-0.63, +0.83) | 0.7880 | 0.9360 | No |
+| 14 | CD4 T cell | 30.89% | 30.16% | +0.73 pp (-0.03, +1.50) | 0.0603 | 0.1508 | No |
+| 14 | NK cell | 14.65% | 14.96% | -0.31 pp (-0.93, +0.30) | 0.3129 | 0.5215 | No |
+| 14 | Monocyte | 19.87% | 19.85% | +0.03 pp (-0.66, +0.72) | 0.9360 | 0.9360 | No |
 
-CD4 T cells come closest (adjusted p = 0.060), followed by B cells (0.076).
-After treatment starts, responders average slightly more CD4 T cells and slightly fewer B cells than non-responders, but the averages differ by about one percentage point at most and the groups overlap almost completely in the boxplot.
-Neither population could pick out responders on its own, and both are hypotheses to test in another cohort.
+At baseline (day 0), no population shows any sign of a difference (all adjusted p >= 0.84), so these frequencies do not predict response before treatment starts.
+On day 7, responders average slightly more CD4 T cells (+1.03 pp, adjusted p = 0.0498), and on day 14 they remain modestly higher (+0.73 pp, adjusted p = 0.151) alongside slightly fewer B cells (-0.55 pp, adjusted p = 0.151).
+The day 7 CD4 T-cell result is small (~0.2 SD), borderline, and does not survive correction across all 15 tests (adjusted p = 0.150), with the two groups overlapping almost completely in the boxplot.
+Neither population could pick out responders on its own, and CD4 T cells are a hypothesis to test in another cohort.
 
 Method:
 
-- Each population gets a linear mixed model, `percentage ~ response * day + age + sex + project`, with a random intercept for each patient. The random intercept accounts for each patient giving three samples, and `response * day` lets the difference between the groups change over time.
-- A Wald test with three degrees of freedom asks whether the groups differ on any of the three days, which gives one p-value per population.
-- The p-values are Benjamini-Hochberg adjusted over the five populations, and the threshold is 0.05.
-- The estimated variance between patients is zero for every population, because samples from one patient are no more alike than samples from different patients.
-- Two-sided Mann-Whitney U tests on day 0 and on day 14, which do not assume normal data, also find no significant difference. The pipeline does not run them.
+- Each patient contributes one PBMC sample per timepoint (days 0, 7 and 14), so running one test per day keeps all 656 observations within each test independent.
+- Each population on each day is compared with a two-sided Welch's t-test, which compares group means without assuming equal variances and is well-suited to n > 300 per group with mild skewness.
+- P-values are Benjamini-Hochberg adjusted across the five populations within each day (threshold 0.05), treating baseline, day 7 and day 14 as separate timepoint comparisons.
 
 `make pipeline` saves the table to `outputs/part3/responder_statistics.csv` and the boxplot to `outputs/part3/responder_boxplot.png`.
 
@@ -106,7 +115,7 @@ Many people writing at once would call for a server database such as PostgreSQL,
 | `src/schema.sql` | tables, indexes and view |
 | `src/database.py` | runs a query against the database |
 | `src/part2_initial_analysis.py` | builds and saves the frequency table |
-| `src/part3_statistical_analysis.py` | fits the mixed models and draws the boxplot |
+| `src/part3_statistical_analysis.py` | runs per-day Welch's t-tests and draws the boxplot |
 | `src/part4_data_subset_analysis.py` | selects and counts the baseline samples, and averages B cells |
 | `src/dashboard.py` | writes the results from the database to `docs/data.json` and copies the boxplot beside it |
 | `docs/` | the dashboard page, which displays both and is hosted on GitHub Pages |

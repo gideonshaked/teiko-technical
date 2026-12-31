@@ -52,4 +52,3 @@ tbody tr:hover { background: #f3f7f8; }
 .figure { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 32px; margin-bottom: 28px; }
 .columns h3 { margin-top: 0; }
-div.tex { overflow-x: auto; overflow-y: hidden; }
