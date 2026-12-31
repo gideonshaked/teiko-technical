@@ -180,7 +180,7 @@ function showFrequencies(data) {
 
 function showResponders(data) {
   const labels = Object.fromEntries(data.populations);
-  const { patients, statistics } = data.responders;
+  const { statistics } = data.responders;
   const days = [...new Set(statistics.map((s) => s.day))];
   const sign = (x) => (x >= 0 ? `+${x.toFixed(2)}` : x.toFixed(2));
   const dayTitle = (day) => (day === 0 ? "Day 0 (baseline)" : `Day ${day}`);
@@ -208,9 +208,7 @@ function showResponders(data) {
   });
   $("statistics-table").replaceChildren(...blocks);
   $("statistics-note").textContent =
-    `${patients.yes} responders and ${patients.no} non-responders per day. ` +
-    "Values are group means; difference is responders minus non-responders in percentage points (pp). " +
-    "Significant when the within-day Benjamini-Hochberg adjusted p-value is below 0.05.";
+    "Values are group means; difference is responders minus non-responders in percentage points (pp).";
 }
 
 function showSubsets(data) {

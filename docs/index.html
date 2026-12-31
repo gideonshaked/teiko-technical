@@ -49,10 +49,10 @@
   <section id="part3">
     <h2>Part 3: Immune cells in responders vs. non-responders</h2>
     <img src="responder_boxplot.png" alt="Boxplots of the relative frequency of five immune cell populations on days 0, 7 and 14. The boxes for responders and non-responders overlap almost completely.">
-    <p>Each patient gave one PBMC sample on days 0, 7 and 14, so we compare responders and non-responders separately on each day using a two-sided Welch's t-test for each population. P-values are Benjamini-Hochberg adjusted across the five populations within each day.</p>
-    <p>No population differs significantly at baseline (day 0), so baseline frequencies do not predict response before treatment. On day 7, CD4 T cells are marginally higher in responders (+1.03 percentage points, adjusted p = 0.0498), a small borderline difference that does not persist on day 14.</p>
+    <p>To answer "which cell populations have a significant difference in relative frequencies between responders and non-responders," we compared PBMC samples from melanoma patients given miraclib across responders (n = 331) and non-responders (n = 325). Since each patient gave one sample on days 0, 7, and 14, testing each day separately keeps every observation independent and separates baseline from on-treatment changes. Therefore, for each day/population combination, we ran a two-sided Welch's t-test and applied Benjamini-Hochberg adjustment across the five populations within that day (&alpha; = 0.05).</p>
     <div id="statistics-table"></div>
     <p class="note" id="statistics-note"></p>
+    <p>At baseline on day 0, no population differs significantly, with all adjusted p-values at or above 0.84, so pre-treatment relative frequencies do not predict response to miraclib. On day 7, responders average 1.03 percentage points higher in CD4 T cells, with a 95% CI of 0.25 to 1.81 and an adjusted p-value of 0.0498. This effect is small, borderline, and no longer significant on day 14 or if corrected across all 15 tests. Given the heavy overlap in the boxplot, no population predicts response on its own, though the modest on-treatment shift in CD4 T cells is the main candidate for follow-up.</p>
   </section>
 
   <section id="part4">
