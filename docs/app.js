@@ -305,7 +305,7 @@ function showSubsets(data) {
     totalCard.append(
       element("h3", "Matching subset"),
       element("div", shown.length.toLocaleString("en-US"), "figure"),
-      element("div", `${uniqueSubjects.toLocaleString("en-US")} subjects`, "muted"),
+      element("div", `samples / ${uniqueSubjects.toLocaleString("en-US")} subjects`, "muted"),
     );
 
     $("subset-counts").replaceChildren(
