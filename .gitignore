@@ -1,4 +1,5 @@
 *.db
+*.db.tmp
 outputs/
 __pycache__/
 .venv/

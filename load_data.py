@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parent
 CSV_PATH = ROOT / "cell-count.csv"
 SCHEMA_PATH = ROOT / "schema.sql"
 DB_PATH = ROOT / "cell_counts.db"
+BUILD_PATH = ROOT / "cell_counts.db.tmp"
 
 POPULATIONS = ["b_cell", "cd8_t_cell", "cd4_t_cell", "nk_cell", "monocyte"]
 
@@ -36,8 +37,9 @@ def main():
     ]
     counts = [(r["sample"], p, int(r[p])) for r in rows for p in POPULATIONS]
 
-    DB_PATH.unlink(missing_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    # Build under another name so a failed load leaves the existing database intact.
+    BUILD_PATH.unlink(missing_ok=True)
+    conn = sqlite3.connect(BUILD_PATH)
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(SCHEMA_PATH.read_text())
     with conn:
@@ -45,6 +47,7 @@ def main():
         conn.executemany("INSERT INTO samples VALUES (?, ?, ?, ?)", samples)
         conn.executemany("INSERT INTO cell_counts VALUES (?, ?, ?)", counts)
     conn.close()
+    BUILD_PATH.replace(DB_PATH)
 
     print(f"{DB_PATH.name}: {len(subjects)} subjects, {len(samples)} samples, {len(counts)} counts")
 
