@@ -12,7 +12,8 @@ CREATE TABLE samples (
     sample_id                 TEXT PRIMARY KEY,
     subject_id                TEXT NOT NULL REFERENCES subjects (subject_id),
     sample_type               TEXT NOT NULL,
-    time_from_treatment_start INTEGER NOT NULL
+    time_from_treatment_start INTEGER NOT NULL,
+    UNIQUE (subject_id, sample_type, time_from_treatment_start)
 );
 
 CREATE TABLE cell_counts (
@@ -23,7 +24,6 @@ CREATE TABLE cell_counts (
 ) WITHOUT ROWID;
 
 CREATE INDEX idx_subjects_condition_treatment ON subjects (condition, treatment);
-CREATE INDEX idx_samples_subject ON samples (subject_id);
 
 CREATE VIEW cell_frequencies AS
 SELECT
