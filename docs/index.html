@@ -7,7 +7,9 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.6/dist/katex.min.css">
 <link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.19.6/dist/katex.min.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -49,6 +51,9 @@
   <section id="part3">
     <h2>Part 3: Immune cells in responders vs. non-responders</h2>
     <img src="responder_boxplot.png" alt="Boxplots of the relative frequency of five immune cell populations on days 0, 7 and 14. The boxes for responders and non-responders overlap almost completely.">
+    <p>To test whether responders and non-responders differ, each cell population gets its own linear mixed model of its percentage in sample <i>j</i> from patient <i>i</i>:</p>
+    <div id="model"></div>
+    <p>The model takes into account the day of the sample and the patient's age, sex and project. The term <i>u<sub>i</sub></i> accounts for each patient giving three samples. The p-value tests whether response makes a difference on any day (the blue terms), and the adjusted p-value corrects for testing five populations (Benjamini-Hochberg).</p>
     <div id="statistics-table"></div>
     <p class="note" id="statistics-note"></p>
   </section>

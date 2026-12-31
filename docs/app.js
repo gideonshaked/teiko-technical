@@ -178,28 +178,30 @@ function showFrequencies(data) {
   update();
 }
 
+const MODEL = String.raw`\begin{aligned}
+\text{percentage}_{ij} = \beta_0 &+ \textcolor{#0072B2}{\beta_1\,\text{response}_i} + \beta_2\,\text{day}_{ij}
+  + \textcolor{#0072B2}{\beta_3\,(\text{response}_i \times \text{day}_{ij})} \\
+&+ \beta_4\,\text{age}_i + \beta_5\,\text{sex}_i + \beta_6\,\text{project}_i + u_i + \varepsilon_{ij}
+\end{aligned}`;
+
 function showResponders(data) {
   const labels = Object.fromEntries(data.populations);
   const { patients, statistics } = data.responders;
-  const signed = (value) => `${value < 0 ? "-" : "+"}${Math.abs(value).toFixed(2)}`;
+  katex.render(MODEL, $("model"), { displayMode: true });
   $("statistics-table").replaceChildren(
     table(
-      ["Population", "Gap on day 0", "Gap on day 7", "Gap on day 14", "Adjusted p", "Significant"],
+      ["Population", "p-value", "Adjusted p-value", "Significant"],
       statistics.map((s) => [
         labels[s.population],
-        signed(s.difference_day_0),
-        signed(s.difference_day_7),
-        signed(s.difference_day_14),
+        s.p_value.toFixed(3),
         s.q_value.toFixed(3),
         s.significant ? "Yes" : "No",
       ]),
     ),
   );
   $("statistics-note").textContent =
-    "A gap of +1.00 means the population makes up 1 percentage point more of the cells in responders " +
-    `than in non-responders. ${patients.yes} responders and ${patients.no} non-responders. ` +
-    "Each p-value tests for a gap on any day, using a mixed model adjusted for age, sex and project, " +
-    "and is Benjamini-Hochberg adjusted over the five populations. Significant means below 0.05.";
+    `${patients.yes} responders and ${patients.no} non-responders. ` +
+    "A difference is significant when the adjusted p-value is below 0.05.";
 }
 
 function showSubsets(data) {

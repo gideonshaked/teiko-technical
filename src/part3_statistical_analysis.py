@@ -55,8 +55,8 @@ def compare_responders(frequencies):
     """Linear mixed model per population, with a random intercept for each patient.
 
     The model uses all three samples from a patient without treating them as
-    independent, lets the gap between the groups change from day to day, and adjusts
-    it for age, sex and project. A Wald test asks whether there is a gap on any day.
+    independent, lets the difference between the groups change from day to day, and
+    adjusts it for age, sex and project. A Wald test asks whether they differ on any day.
     P-values are Benjamini-Hochberg adjusted over the populations.
     """
     response = "C(response)[T.yes]"
@@ -71,11 +71,11 @@ def compare_responders(frequencies):
             warnings.simplefilter("ignore")
             fit = smf.mixedlm(MODEL, data, groups=data["subject"]).fit()
         test = fit.wald_test(", ".join(f"{term} = 0" for term in [response, *changes]), scalar=True)
-        gaps = [fit.params[response], *(fit.params[response] + fit.params[changes])]
+        differences = [fit.params[response], *(fit.params[response] + fit.params[changes])]
         rows.append(
             {
                 "population": population,
-                **{f"difference_day_{day}": gap for day, gap in zip(DAYS, gaps)},
+                **{f"difference_day_{day}": value for day, value in zip(DAYS, differences)},
                 "wald_chi2": float(test.statistic),
                 "p_value": float(test.pvalue),
             }

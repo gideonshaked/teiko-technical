@@ -33,25 +33,24 @@ It holds 52,500 rows, one for each of the five populations in each of the 10,500
 
 **No population differs significantly between responders and non-responders after correction for multiple testing.**
 The comparison covers 331 responders and 325 non-responders, all melanoma patients given miraclib, using PBMC samples only.
-The gaps are responders minus non-responders, in percentage points of all cells.
 
-| Population | Gap on day 0 | Gap on day 7 | Gap on day 14 | Wald chi-squared | p | q |
-|---|---|---|---|---|---|---|
-| B cell | +0.28 | -0.39 | -0.57 | 8.93 | 0.030 | 0.076 |
-| CD8 T cell | -0.19 | -0.11 | +0.10 | 0.41 | 0.938 | 0.938 |
-| CD4 T cell | +0.16 | +1.05 | +0.75 | 10.96 | 0.012 | 0.060 |
-| NK cell | +0.06 | -0.42 | -0.30 | 2.85 | 0.416 | 0.693 |
-| Monocyte | -0.32 | -0.13 | +0.03 | 1.05 | 0.789 | 0.938 |
+| Population | p-value | Adjusted p-value | Significant |
+|---|---|---|---|
+| B cell | 0.030 | 0.076 | No |
+| CD8 T cell | 0.938 | 0.938 | No |
+| CD4 T cell | 0.012 | 0.060 | No |
+| NK cell | 0.416 | 0.693 | No |
+| Monocyte | 0.789 | 0.938 | No |
 
-CD4 T cells come closest (q = 0.060), followed by B cells (q = 0.076).
-After treatment starts, responders have slightly more CD4 T cells and slightly fewer B cells, but every gap is about one percentage point or less and the groups overlap almost completely in the boxplot.
+CD4 T cells come closest (adjusted p = 0.060), followed by B cells (0.076).
+After treatment starts, responders average slightly more CD4 T cells and slightly fewer B cells than non-responders, but the averages differ by about one percentage point at most and the groups overlap almost completely in the boxplot.
 Neither population could pick out responders on its own, and both are hypotheses to test in another cohort.
 
 Method:
 
-- Each population gets a linear mixed model, `percentage ~ response * day + age + sex + project`, with a random intercept for each patient. The random intercept accounts for each patient giving three samples, and `response * day` lets the gap between the groups change over time.
-- A Wald test with three degrees of freedom asks whether there is a gap on any of the three days, which gives one p-value per population.
-- The q-values are Benjamini-Hochberg adjusted over the five populations, and the threshold is q < 0.05.
+- Each population gets a linear mixed model, `percentage ~ response * day + age + sex + project`, with a random intercept for each patient. The random intercept accounts for each patient giving three samples, and `response * day` lets the difference between the groups change over time.
+- A Wald test with three degrees of freedom asks whether the groups differ on any of the three days, which gives one p-value per population.
+- The p-values are Benjamini-Hochberg adjusted over the five populations, and the threshold is 0.05.
 - The estimated variance between patients is zero for every population, because samples from one patient are no more alike than samples from different patients.
 - Two-sided Mann-Whitney U tests on day 0 and on day 14, which do not assume normal data, also find no significant difference. The pipeline does not run them.
 
