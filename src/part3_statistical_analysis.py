@@ -100,19 +100,20 @@ def draw_boxplot(frequencies):
         hue_order=list(COLORS), palette=COLORS,
         width=0.7, gap=0.1, linewidth=0.8, fliersize=1.5, ax=ax,
     )
-    ax.set_xticks(range(len(slots)), [f"Day {day}" for _, day in slots])
+    ax.set_xticks(range(len(slots)), [day for _, day in slots])
     for i, population in enumerate(POPULATIONS):
         center = i * len(DAYS) + (len(DAYS) - 1) / 2
         ax.annotate(
-            LABELS[population], (center, 0), xycoords=("data", "axes fraction"),
-            xytext=(0, -24), textcoords="offset points", ha="center", va="top", fontsize=11,
+            LABELS[population], (center, 1), xycoords=("data", "axes fraction"),
+            xytext=(0, 6), textcoords="offset points", ha="center", fontsize=11,
         )
         if i:
             ax.axvline(i * len(DAYS) - 0.5, color="0.8", linewidth=0.8)
-    ax.set(title=TITLE, xlabel="", ylabel="Relative frequency (%)")
+    ax.set_title(TITLE, pad=28)
+    ax.set(xlabel="Days from treatment start", ylabel="Relative frequency (%)")
     ax.set_ylim(bottom=0)
     sns.despine(ax=ax)
-    sns.move_legend(ax, "upper center", bbox_to_anchor=(0.5, -0.17), ncol=2, frameon=False,
+    sns.move_legend(ax, "upper center", bbox_to_anchor=(0.5, -0.14), ncol=2, frameon=False,
                     title="Patient group")
     fig.savefig(BOXPLOT_PATH, bbox_inches="tight", facecolor="white")
 
