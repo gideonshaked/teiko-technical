@@ -50,20 +50,21 @@
     <h2>Part 3: Immune cells in responders vs. non-responders</h2>
     <img src="responder_boxplot.png" alt="Boxplots of the relative frequency of five immune cell populations on days 0, 7 and 14. The boxes for responders and non-responders overlap almost completely.">
     <p>To answer "which cell populations have a significant difference in relative frequencies between responders and non-responders," we compared PBMC samples from melanoma patients given miraclib across responders (n = 331) and non-responders (n = 325). Since each patient gave one sample on days 0, 7, and 14, testing each day separately keeps every observation independent and separates baseline from on-treatment changes. Therefore, for each day/population combination, we compared group means with a two-sided Welch's t-test, reporting responder minus non-responder differences, and applied Benjamini-Hochberg adjustment across the five populations within that day (&alpha; = 0.05).</p>
+    <div class="tabs" id="statistics-tabs" role="tablist" aria-label="Timepoint"></div>
     <div id="statistics-table"></div>
     <p>At baseline on day 0, no population differs significantly, with all adjusted p-values at or above 0.84, so pre-treatment relative frequencies do not predict response to miraclib. On day 7, responders average 1.03% higher in CD4 T cells, with a 95% CI of 0.25% to 1.81% and an adjusted p-value of 0.0498. This effect is small, borderline, and no longer significant on day 14 or if corrected across all 15 tests. Given the heavy overlap in the boxplot, no population predicts response on its own, though the modest on-treatment shift in CD4 T cells is the main candidate for follow-up.</p>
   </section>
 
   <section id="part4">
     <h2>Part 4: Data subset analysis</h2>
-    <p>The starting filters select baseline PBMC samples from melanoma patients given miraclib.</p>
-    <div class="controls" id="filters"></div>
-    <p><span class="figure" id="subset-size"></span> samples</p>
-    <div class="columns" id="subset-counts"></div>
-    <div id="subset-table"></div>
-
-    <h3>Average B cells in male melanoma responders at day 0</h3>
-    <p><span class="figure" id="mean-b-cells"></span> cells per sample, over all sample and treatment types. The filters above do not affect this number.</p>
+    <p>To "identify all melanoma PBMC samples at baseline from patients who have been treated with miraclib," the filters below default to that cohort and break down sample counts by project and subject counts by response and sex. Use the filters to explore any other subset of the trial.</p>
+    <form class="controls" id="filters"></form>
+    <div class="cards" id="subset-counts"></div>
+    <div class="summary">
+      <button id="subset-toggle" class="link-toggle" type="button" aria-expanded="false" aria-controls="subset-table"></button>
+      <button id="subset-download" type="button">Download selected rows as CSV</button>
+    </div>
+    <div id="subset-table" hidden></div>
   </section>
 </main>
 </body>

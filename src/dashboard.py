@@ -36,7 +36,7 @@ def responder_data():
 
 
 def subset_data():
-    """Samples and counts for every combination of the Part 4 filters that has samples."""
+    """Samples for every combination of the Part 4 filters that has samples."""
     combinations = query(
         """
         SELECT DISTINCT su.condition, su.treatment, sa.sample_type, sa.time_from_treatment_start
@@ -51,10 +51,6 @@ def subset_data():
         subsets.append(
             {
                 "filters": filters,
-                "counts": {
-                    name: part4.count_by(samples, group, counted).values.tolist()
-                    for name, group, counted in part4.COUNTS
-                },
                 "samples": samples[["sample", "subject", "project", "response", "sex", "age"]]
                 .fillna("")
                 .values.tolist(),
@@ -69,7 +65,6 @@ def main():
         "frequencies": frequency_data(),
         "responders": responder_data(),
         "subsets": subset_data(),
-        "mean_b_cells": f"{part4.mean_b_cells():.2f}",
     }
     DATA_PATH.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
     shutil.copy(part3.BOXPLOT_PATH, DATA_PATH.parent)
