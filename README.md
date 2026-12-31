@@ -1,6 +1,6 @@
 # Loblaw Bio Clinical Trial Immune Cell Analysis
 
-Loads `cell-count.csv` into SQLite, runs the Parts 2–4 immune cell analyses, and serves an interactive dashboard.
+Relational database, statistical analysis pipeline, and interactive dashboard for immune cell population profiling in Loblaw Bio's clinical trial.
 
 ## Dashboard
 
