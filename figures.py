@@ -25,7 +25,7 @@ def main():
     data = pd.read_csv(OUTPUT_DIR / "responder_boxplot.csv")
     data["Response"] = data["response"].map(RESPONSE_LABELS)
 
-    plt.rcParams.update({"figure.dpi": 300, "savefig.dpi": 300, "savefig.transparent": True})
+    plt.rcParams.update({"figure.dpi": 300, "savefig.dpi": 300})
     fig, ax = plt.subplots(figsize=(7, 3.6))
     sns.boxplot(
         data=data, x="population", y="percentage", hue="Response",
@@ -37,8 +37,7 @@ def main():
     ax.set_ylim(bottom=0)
     sns.despine(ax=ax)
     sns.move_legend(ax, "upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False)
-    for suffix in ("pdf", "png"):
-        fig.savefig(OUTPUT_DIR / f"responder_boxplot.{suffix}", bbox_inches="tight")
+    fig.savefig(OUTPUT_DIR / "responder_boxplot.png", bbox_inches="tight", facecolor="white")
 
 
 if __name__ == "__main__":
