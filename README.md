@@ -31,33 +31,29 @@ It holds 52,500 rows, one for each of the five populations in each of the 10,500
 
 ### Part 3: responders and non-responders
 
-**No population differs significantly between responders and non-responders, before treatment (day 0) or after two weeks of it (day 14).**
+**No population differs significantly between responders and non-responders after correction for multiple testing.**
 The comparison covers 331 responders and 325 non-responders, all melanoma patients given miraclib, using PBMC samples only.
+The gaps are responders minus non-responders, in percentage points of all cells.
 
-| Day | Population | Median, responders (%) | Median, non-responders (%) | Mann-Whitney U | p | q |
+| Population | Gap on day 0 | Gap on day 7 | Gap on day 14 | Wald chi-squared | p | q |
 |---|---|---|---|---|---|---|
-| 0 | B cell | 9.79 | 9.76 | 55244 | 0.549 | 0.885 |
-| 0 | CD8 T cell | 24.40 | 24.60 | 52203 | 0.514 | 0.885 |
-| 0 | CD4 T cell | 29.63 | 29.53 | 54414 | 0.796 | 0.885 |
-| 0 | NK cell | 15.00 | 14.89 | 53437 | 0.885 | 0.885 |
-| 0 | Monocyte | 19.61 | 20.29 | 50754 | 0.211 | 0.885 |
-| 14 | B cell | 9.11 | 9.84 | 47849 | 0.014 | 0.072 |
-| 14 | CD8 T cell | 25.08 | 24.56 | 54591 | 0.741 | 0.741 |
-| 14 | CD4 T cell | 30.79 | 30.07 | 58102 | 0.075 | 0.189 |
-| 14 | NK cell | 14.35 | 14.65 | 51347 | 0.315 | 0.525 |
-| 14 | Monocyte | 19.62 | 19.75 | 52676 | 0.647 | 0.741 |
+| B cell | +0.28 | -0.39 | -0.57 | 8.93 | 0.030 | 0.076 |
+| CD8 T cell | -0.19 | -0.11 | +0.10 | 0.41 | 0.938 | 0.938 |
+| CD4 T cell | +0.16 | +1.05 | +0.75 | 10.96 | 0.012 | 0.060 |
+| NK cell | +0.06 | -0.42 | -0.30 | 2.85 | 0.416 | 0.693 |
+| Monocyte | -0.32 | -0.13 | +0.03 | 1.05 | 0.789 | 0.938 |
 
-Day 0 shows whether cell frequencies could predict response before a patient takes the drug.
-They could not: every q is 0.885.
-Day 14 shows whether the groups differ once the drug has had time to act.
-B cells come closest, with a slightly lower frequency in responders (p = 0.014, q = 0.072).
+CD4 T cells come closest (q = 0.060), followed by B cells (q = 0.076).
+After treatment starts, responders have slightly more CD4 T cells and slightly fewer B cells, but every gap is about one percentage point or less and the groups overlap almost completely in the boxplot.
+Neither population could pick out responders on its own, and both are hypotheses to test in another cohort.
 
 Method:
 
-- Each population gets a two-sided Mann-Whitney U test on each of the two days. It tests whether responders tend to rank above or below non-responders, and it does not assume normal data.
-- Each patient has one sample per day, so the observations in a test are independent.
-- The q-values are Benjamini-Hochberg adjusted over the five populations within a day, and the threshold is q < 0.05. The two days answer separate questions, so there is no adjustment across them.
-- Day 7 appears in the boxplot but is not tested.
+- Each population gets a linear mixed model, `percentage ~ response * day + age + sex + project`, with a random intercept for each patient. The random intercept accounts for each patient giving three samples, and `response * day` lets the gap between the groups change over time.
+- A Wald test with three degrees of freedom asks whether there is a gap on any of the three days, which gives one p-value per population.
+- The q-values are Benjamini-Hochberg adjusted over the five populations, and the threshold is q < 0.05.
+- The estimated variance between patients is zero for every population, because samples from one patient are no more alike than samples from different patients.
+- Two-sided Mann-Whitney U tests on day 0 and on day 14, which do not assume normal data, also find no significant difference. The pipeline does not run them.
 
 `make pipeline` saves the table to `outputs/part3/responder_statistics.csv` and the boxplot to `outputs/part3/responder_boxplot.png`.
 
@@ -111,7 +107,7 @@ Many people writing at once would call for a server database such as PostgreSQL,
 | `src/schema.sql` | tables, indexes and view |
 | `src/database.py` | runs a query against the database |
 | `src/part2_initial_analysis.py` | builds and saves the frequency table |
-| `src/part3_statistical_analysis.py` | runs the statistical tests and draws the boxplot |
+| `src/part3_statistical_analysis.py` | fits the mixed models and draws the boxplot |
 | `src/part4_data_subset_analysis.py` | selects and counts the baseline samples, and averages B cells |
 | `src/dashboard.py` | writes the results from the database to `docs/data.json` and copies the boxplot beside it |
 | `docs/` | the dashboard page, which displays both and is hosted on GitHub Pages |

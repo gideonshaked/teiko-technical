@@ -1,12 +1,15 @@
 """Part 3: compare population frequencies between miraclib responders and non-responders."""
 
+import warnings
+
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
-from scipy.stats import false_discovery_control, mannwhitneyu
+import statsmodels.formula.api as smf
+from scipy.stats import false_discovery_control
 
 from load_data import POPULATIONS, ROOT
 from src.database import query
@@ -17,10 +20,8 @@ STATISTICS_PATH = OUTPUT_DIR / "responder_statistics.csv"
 
 ALPHA = 0.05
 
-# Day 0 asks whether frequencies before treatment predict response. Day 14 asks
-# whether they differ after treatment. These are separate questions, so p-values
-# are adjusted within each day and not across both.
-TEST_DAYS = [0, 14]
+DAYS = [0, 7, 14]
+MODEL = "percentage ~ C(response) * C(day) + age + sex + project"
 
 TITLE = "Immune cell frequencies in melanoma patients given miraclib (PBMC samples)"
 LABELS = {
@@ -38,8 +39,8 @@ def responder_frequencies():
     """Frequencies in PBMC samples from melanoma patients given miraclib."""
     return query(
         """
-        SELECT su.subject_id AS subject, su.response, sa.time_from_treatment_start AS day,
-               f.sample, f.population, f.percentage
+        SELECT su.subject_id AS subject, su.response, su.age, su.sex, su.project_id AS project,
+               sa.time_from_treatment_start AS day, f.sample, f.population, f.percentage
         FROM cell_frequencies f
         JOIN samples sa ON sa.sample_id = f.sample
         JOIN subjects su ON su.subject_id = sa.subject_id
@@ -51,37 +52,36 @@ def responder_frequencies():
 
 
 def compare_responders(frequencies):
-    """Two-sided Mann-Whitney U test per population on each of TEST_DAYS,
-    Benjamini-Hochberg adjusted over the populations within a day.
+    """Linear mixed model per population, with a random intercept for each patient.
 
-    Predicting response depends on whether responders tend to rank above or below
-    non-responders, which is what this test measures. It also does not assume that
-    frequencies are normally distributed.
+    The model uses all three samples from a patient without treating them as
+    independent, lets the gap between the groups change from day to day, and adjusts
+    it for age, sex and project. A Wald test asks whether there is a gap on any day.
+    P-values are Benjamini-Hochberg adjusted over the populations.
     """
-    results = []
-    for day in TEST_DAYS:
-        rows = []
-        for population in POPULATIONS:
-            values = frequencies[
-                (frequencies["day"] == day) & (frequencies["population"] == population)
-            ]
-            yes = values.loc[values["response"] == "yes", "percentage"]
-            no = values.loc[values["response"] == "no", "percentage"]
-            test = mannwhitneyu(yes, no, alternative="two-sided")
-            rows.append(
-                {
-                    "day": day,
-                    "population": population,
-                    "median_responders": yes.median(),
-                    "median_non_responders": no.median(),
-                    "mann_whitney_u": test.statistic,
-                    "p_value": test.pvalue,
-                }
-            )
-        result = pd.DataFrame(rows)
-        result["q_value"] = false_discovery_control(result["p_value"], method="bh")
-        results.append(result)
-    statistics = pd.concat(results, ignore_index=True)
+    response = "C(response)[T.yes]"
+    changes = [f"{response}:C(day)[T.{day}]" for day in DAYS[1:]]
+    rows = []
+    for population in POPULATIONS:
+        data = frequencies[frequencies["population"] == population]
+        with warnings.catch_warnings():
+            # statsmodels warns when the variance between patients is estimated as zero,
+            # which is a valid fit: samples from one patient are then no more alike than
+            # samples from different patients.
+            warnings.simplefilter("ignore")
+            fit = smf.mixedlm(MODEL, data, groups=data["subject"]).fit()
+        test = fit.wald_test(", ".join(f"{term} = 0" for term in [response, *changes]), scalar=True)
+        gaps = [fit.params[response], *(fit.params[response] + fit.params[changes])]
+        rows.append(
+            {
+                "population": population,
+                **{f"difference_day_{day}": gap for day, gap in zip(DAYS, gaps)},
+                "wald_chi2": float(test.statistic),
+                "p_value": float(test.pvalue),
+            }
+        )
+    statistics = pd.DataFrame(rows)
+    statistics["q_value"] = false_discovery_control(statistics["p_value"], method="bh")
     statistics["significant"] = statistics["q_value"] < ALPHA
     return statistics
 

@@ -181,25 +181,25 @@ function showFrequencies(data) {
 function showResponders(data) {
   const labels = Object.fromEntries(data.populations);
   const { patients, statistics } = data.responders;
+  const signed = (value) => `${value < 0 ? "-" : "+"}${Math.abs(value).toFixed(2)}`;
   $("statistics-table").replaceChildren(
     table(
-      ["Day", "Population", "Median, responders (%)", "Median, non-responders (%)", "Mann-Whitney U", "p", "q", "Significant"],
+      ["Population", "Gap on day 0", "Gap on day 7", "Gap on day 14", "Adjusted p", "Significant"],
       statistics.map((s) => [
-        `Day ${s.day}`,
         labels[s.population],
-        s.median_responders.toFixed(2),
-        s.median_non_responders.toFixed(2),
-        s.mann_whitney_u,
-        s.p_value.toFixed(3),
+        signed(s.difference_day_0),
+        signed(s.difference_day_7),
+        signed(s.difference_day_14),
         s.q_value.toFixed(3),
         s.significant ? "Yes" : "No",
       ]),
     ),
   );
   $("statistics-note").textContent =
-    `${patients.yes} responders and ${patients.no} non-responders. Two-sided Mann-Whitney U tests. ` +
-    "The q-values are Benjamini-Hochberg adjusted over the five populations on each day, " +
-    "and a population is significant when q < 0.05.";
+    "A gap of +1.00 means the population makes up 1 percentage point more of the cells in responders " +
+    `than in non-responders. ${patients.yes} responders and ${patients.no} non-responders. ` +
+    "Each p-value tests for a gap on any day, using a mixed model adjusted for age, sex and project, " +
+    "and is Benjamini-Hochberg adjusted over the five populations. Significant means below 0.05.";
 }
 
 function showSubsets(data) {
