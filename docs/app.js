@@ -301,15 +301,11 @@ function showSubsets(data) {
     const byResponse = countDistinct(shown, 3, 1).map(([k, n]) => [RESPONSE_LABELS[k] ?? k, n]);
     const bySex = countDistinct(shown, 4, 1).map(([k, n]) => [SEX_LABELS[k] ?? k, n]);
 
-    const totalCard = element("div", "", "card");
-    totalCard.append(
-      element("h3", "Matching subset"),
-      element("div", shown.length.toLocaleString("en-US"), "figure"),
-      element("div", `samples / ${uniqueSubjects.toLocaleString("en-US")} subjects`, "muted"),
-    );
-
     $("subset-counts").replaceChildren(
-      totalCard,
+      card("Matching subset", [
+        ["Samples", shown.length],
+        ["Subjects", uniqueSubjects],
+      ]),
       card("Samples by project", byProject),
       card("Subjects by response", byResponse),
       card("Subjects by sex", bySex),
