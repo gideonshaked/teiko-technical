@@ -5,7 +5,7 @@ Relational database, statistical analysis pipeline, and interactive dashboard fo
 ## Dashboard
 
 - **Live:** <https://gideonshaked.github.io/teiko-technical/>
-- **Local:** <http://localhost:8501> (via `make dashboard`; in GitHub Codespaces, open port 8501 from the Ports tab)
+- **Local:** <http://localhost:8501> via `make dashboard` (in GitHub Codespaces, open port 8501 from the Ports tab)
 
 ## Running in GitHub Codespaces (or locally)
 
