@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miraclib trial: immune cell populations</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.plot.ly/plotly-cartesian-3.4.0.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>Miraclib trial: immune cell populations</h1>
+  <nav>
+    <a href="#part2">Part 2: Initial analysis</a>
+    <a href="#part3">Part 3: Statistical analysis</a>
+    <a href="#part4">Part 4: Data subset analysis</a>
+  </nav>
+</header>
+<main>
+  <section id="part2">
+    <h2>Part 2: Initial analysis</h2>
+    <p>The relative frequency of each cell population in each sample, as a percentage of the sample's total count.</p>
+    <div class="controls">
+      <label>Sample contains <input id="sample-search" type="search" placeholder="sample00042"></label>
+      <label>Population <select id="population"></select></label>
+      <button id="download" type="button">Download these rows as CSV</button>
+    </div>
+    <div id="frequency-table"></div>
+  </section>
+
+  <section id="part3">
+    <h2>Part 3: Statistical analysis</h2>
+    <p>Responders and non-responders among melanoma patients given miraclib, using PBMC samples only.</p>
+    <fieldset id="views"><legend>Frequencies compared</legend></fieldset>
+    <div id="boxplot"></div>
+    <div id="statistics-table"></div>
+    <p class="note" id="statistics-note"></p>
+  </section>
+
+  <section id="part4">
+    <h2>Part 4: Data subset analysis</h2>
+    <p>The starting filters select baseline PBMC samples from melanoma patients given miraclib.</p>
+    <div class="controls" id="filters"></div>
+    <p><span class="figure" id="subset-size"></span> samples</p>
+    <div class="columns" id="subset-counts"></div>
+    <div id="subset-table"></div>
+
+    <h3>Average B cells in male melanoma responders at day 0</h3>
+    <p><span class="figure" id="mean-b-cells"></span> cells per sample, over all sample and treatment types. The filters above do not affect this number.</p>
+  </section>
+</main>
+</body>
+</html>

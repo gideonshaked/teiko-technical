@@ -8,7 +8,7 @@ In GitHub Codespaces, or any environment with Python 3.12 or later:
 
 ```bash
 make setup      # install dependencies
-make pipeline   # build cell_counts.db, print the results, save the table and boxplot
+make pipeline   # build cell_counts.db, print the results, save them to outputs/
 make dashboard  # serve the dashboard on port 8501
 ```
 
@@ -16,10 +16,11 @@ Set `PYTHON` if your interpreter has another name, as in `make pipeline PYTHON=p
 
 ## Dashboard
 
-Link: <http://localhost:8501> once `make dashboard` is running.
-In Codespaces, open port 8501 from the Ports tab.
+**<https://gideonshaked.com/teiko-technical/>**
 
-The dashboard has three tabs, one for each of Parts 2 to 4.
+It shows the results of Parts 2 to 4, with filters for each.
+`make dashboard` serves the same page at <http://localhost:8501>.
+In Codespaces, open port 8501 from the Ports tab.
 
 ## Results
 
@@ -53,7 +54,7 @@ Method:
 - Each population gets a two-sided Mann-Whitney U test, which does not assume normal data.
 - The q-values are Benjamini-Hochberg adjusted over the five populations, and the threshold is q < 0.05.
 
-The same tests on each day separately, and on all samples pooled, also find nothing significant.
+The same tests on each day separately also find nothing significant.
 The dashboard shows those results.
 `make pipeline` saves the table to `outputs/part3/responder_statistics.csv` and the boxplot to `outputs/part3/responder_boxplot.png`.
 
@@ -92,8 +93,10 @@ Populations are rows rather than columns.
 A new population in a larger panel needs new rows, not a schema change, and one query computes frequencies for any number of populations.
 The view keeps the frequency calculation in one place for the pipeline and the dashboard.
 
-With hundreds of projects and thousands of samples, the same tables hold up.
-The indexes cover the lookups that Parts 3 and 4 make, by condition and treatment and from patient to sample.
+The indexes cover the lookups that Parts 3 and 4 make, by condition and treatment and from patient to sample, so they stay quick as projects and samples are added.
+With many more projects, patient IDs might repeat between them, and the `subjects` key would then need to include the project.
+A patient who switched drugs would need a separate `treatments` table.
+The view recomputes every total when queried, so millions of samples would call for stored totals.
 Project details such as site or sponsor would go in a `projects` table keyed on `project_id`.
 Many people writing at once would call for a server database such as PostgreSQL, and the schema would carry over with little change.
 
@@ -107,7 +110,8 @@ Many people writing at once would call for a server database such as PostgreSQL,
 | `src/part2_initial_analysis.py` | builds and saves the frequency table |
 | `src/part3_statistical_analysis.py` | runs the statistical tests and draws the boxplot |
 | `src/part4_data_subset_analysis.py` | selects and counts the baseline samples, and averages B cells |
-| `src/dashboard.py` | Streamlit interface |
+| `src/dashboard.py` | writes the results from the database to `docs/data.json` |
+| `docs/` | the dashboard page, which displays `data.json` and is hosted on GitHub Pages |
 
 The dashboard calls the same functions as the pipeline, so the two cannot report different numbers.
 The filtering happens in SQL, and pandas and SciPy handle the statistics.

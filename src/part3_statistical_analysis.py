@@ -18,9 +18,9 @@ STATISTICS_PATH = OUTPUT_DIR / "responder_statistics.csv"
 ALPHA = 0.05
 
 PATIENT_MEAN = "Patient mean over days 0, 7 and 14"
-ALL_SAMPLES = "All samples pooled"
-VIEWS = {PATIENT_MEAN: None, "Day 0": 0, "Day 7": 7, "Day 14": 14, ALL_SAMPLES: None}
+VIEWS = {PATIENT_MEAN: None, "Day 0": 0, "Day 7": 7, "Day 14": 14}
 
+TITLE = "Immune cell frequencies in melanoma patients given miraclib (PBMC samples)"
 LABELS = {
     "b_cell": "B cell",
     "cd8_t_cell": "CD8 T cell",
@@ -54,8 +54,6 @@ def select_view(frequencies, view):
         return frequencies.groupby(["subject", "response", "population"], as_index=False)[
             "percentage"
         ].mean()
-    if view == ALL_SAMPLES:
-        return frequencies
     return frequencies[frequencies["day"] == VIEWS[view]]
 
 
@@ -98,7 +96,7 @@ def draw_boxplot(observations):
     )
     ax.set_xticks(range(len(POPULATIONS)), [LABELS[p] for p in POPULATIONS])
     ax.set(
-        title="Immune cell frequencies in melanoma patients given miraclib (PBMC samples)",
+        title=TITLE,
         xlabel="",
         ylabel="Relative frequency (%)",
     )
