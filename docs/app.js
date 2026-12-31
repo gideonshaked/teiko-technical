@@ -153,7 +153,7 @@ function showFrequencies(data) {
     const { column, descending } = sort;
     const direction = descending ? -1 : 1;
     shown.sort((a, b) => direction * (a[column] > b[column] ? 1 : a[column] < b[column] ? -1 : 0));
-    $("frequency-size").textContent = `${shown.length.toLocaleString("en-US")} rows`;
+    $("frequency-size").textContent = `${shown.length.toLocaleString("en-US")} rows shown`;
     $("download").disabled = !shown.length;
     show(shown, sort);
   };
