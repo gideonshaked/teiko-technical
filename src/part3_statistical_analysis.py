@@ -16,7 +16,6 @@ BOXPLOT_PATH = OUTPUT_DIR / "responder_boxplot.png"
 STATISTICS_PATH = OUTPUT_DIR / "responder_statistics.csv"
 
 ALPHA = 0.05
-DAYS = [0, 7, 14]
 
 # Day 0 asks whether frequencies before treatment predict response. Day 14 asks
 # whether they differ after treatment. These are separate questions, so p-values
@@ -88,34 +87,24 @@ def compare_responders(frequencies):
 
 
 def draw_boxplot(frequencies):
-    slots = [(population, day) for population in POPULATIONS for day in DAYS]
-    data = frequencies.assign(
-        group=frequencies["response"].map(RESPONSE_LABELS),
-        slot=[slots.index(slot) for slot in zip(frequencies["population"], frequencies["day"])],
-    )
+    data = frequencies.assign(group=frequencies["response"].map(RESPONSE_LABELS))
     plt.rcParams.update({"figure.dpi": 300, "savefig.dpi": 300})
-    fig, ax = plt.subplots(figsize=(11, 4.2))
-    sns.boxplot(
-        data=data, x="slot", y="percentage", hue="group",
-        hue_order=list(COLORS), palette=COLORS,
-        width=0.7, gap=0.1, linewidth=0.8, fliersize=1.5, ax=ax,
+    grid = sns.catplot(
+        data=data, kind="box", orient="h", x="percentage", y="day", hue="group", col="population",
+        col_order=POPULATIONS, hue_order=list(COLORS), palette=COLORS,
+        width=0.7, gap=0.1, linewidth=0.8, fliersize=1.5, height=3.6, aspect=0.6,
     )
-    ax.set_xticks(range(len(slots)), [day for _, day in slots])
-    for i, population in enumerate(POPULATIONS):
-        center = i * len(DAYS) + (len(DAYS) - 1) / 2
-        ax.annotate(
-            LABELS[population], (center, 1), xycoords=("data", "axes fraction"),
-            xytext=(0, 6), textcoords="offset points", ha="center", fontsize=11,
-        )
-        if i:
-            ax.axvline(i * len(DAYS) - 0.5, color="0.8", linewidth=0.8)
-    ax.set_title(TITLE, pad=28)
-    ax.set(xlabel="Days from treatment start", ylabel="Relative frequency (%)")
-    ax.set_ylim(bottom=0)
-    sns.despine(ax=ax)
-    sns.move_legend(ax, "upper center", bbox_to_anchor=(0.5, -0.14), ncol=2, frameon=False,
-                    title="Patient group")
-    fig.savefig(BOXPLOT_PATH, bbox_inches="tight", facecolor="white")
+    for ax, population in zip(grid.axes.flat, POPULATIONS):
+        ax.set_title(LABELS[population])
+        ax.tick_params(axis="y", length=0)
+    grid.set(xlim=(0, None), xticks=range(0, 51, 20))
+    grid.set_axis_labels("", "Days from treatment start")
+    grid.figure.supxlabel("Relative frequency (%)", y=0.03, fontsize="medium")
+    sns.move_legend(
+        grid, "upper center", bbox_to_anchor=(0.5, 0.01), ncol=2, title="Patient group"
+    )
+    grid.figure.suptitle(TITLE, y=1.04)
+    grid.savefig(BOXPLOT_PATH, facecolor="white")
 
 
 def main():
