@@ -99,7 +99,9 @@ function showResponders(data) {
     const layout = {
       title: { text: data.title, font: { size: 16 } },
       boxmode: "group",
-      font: { family: "system-ui, sans-serif", color: "#1d2529" },
+      font: { family: "IBM Plex Sans, system-ui, sans-serif", color: "#16262e" },
+      paper_bgcolor: "transparent",
+      plot_bgcolor: "transparent",
       margin: { l: 56, r: 8, t: 48, b: 40 },
       xaxis: { fixedrange: true },
       yaxis: { title: { text: "Relative frequency (%)" }, rangemode: "tozero", showgrid: false, zeroline: false, showline: true, ticks: "outside" },
