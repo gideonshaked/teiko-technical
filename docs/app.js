@@ -178,16 +178,12 @@ function showFrequencies(data) {
   update();
 }
 
-const MODEL = String.raw`\begin{aligned}
-\text{percentage}_{ij} = \beta_0 &+ \textcolor{#0072B2}{\beta_1\,\text{response}_i} + \beta_2\,\text{day}_{ij}
-  + \textcolor{#0072B2}{\beta_3\,(\text{response}_i \times \text{day}_{ij})} \\
-&+ \beta_4\,\text{age}_i + \beta_5\,\text{sex}_i + \beta_6\,\text{project}_i + u_i + \varepsilon_{ij}
-\end{aligned}`;
-
 function showResponders(data) {
   const labels = Object.fromEntries(data.populations);
   const { patients, statistics } = data.responders;
-  katex.render(MODEL, $("model"), { displayMode: true });
+  for (const math of document.querySelectorAll(".tex")) {
+    katex.render(math.textContent, math, { displayMode: math.tagName === "DIV" });
+  }
   $("statistics-table").replaceChildren(
     table(
       ["Population", "p-value", "Adjusted p-value", "Significant"],

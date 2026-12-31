@@ -51,9 +51,12 @@
   <section id="part3">
     <h2>Part 3: Immune cells in responders vs. non-responders</h2>
     <img src="responder_boxplot.png" alt="Boxplots of the relative frequency of five immune cell populations on days 0, 7 and 14. The boxes for responders and non-responders overlap almost completely.">
-    <p>To test whether responders and non-responders differ, each cell population gets its own linear mixed model of its percentage in sample <i>j</i> from patient <i>i</i>:</p>
-    <div id="model"></div>
-    <p>The model takes into account the day of the sample and the patient's age, sex and project. The term <i>u<sub>i</sub></i> accounts for each patient giving three samples. The p-value tests whether response makes a difference on any day (the blue terms), and the adjusted p-value corrects for testing five populations (Benjamini-Hochberg).</p>
+    <p>To test whether responders and non-responders differ, each cell population gets its own linear mixed model. Each patient gave three samples, and each sample is a separate observation, with no averaging. For sample <span class="tex">j</span> from patient <span class="tex">i</span>:</p>
+    <div class="tex">\begin{aligned}
+      \text{percentage}_{ij} = \beta_0 &amp;+ \beta_1\,\text{response}_i + \beta_2\,\text{day}_{ij} + \beta_3\,(\text{response}_i \times \text{day}_{ij}) \\
+      &amp;+ \beta_4\,\text{age}_i + \beta_5\,\text{sex}_i + \beta_6\,\text{project}_i + u_i + \varepsilon_{ij}
+    \end{aligned}</div>
+    <p>The term <span class="tex">u_i</span> is shared by all samples from patient <span class="tex">i</span>, so the model knows they belong together. The p-value tests whether <span class="tex">\beta_1 = \beta_3 = 0</span>, meaning response makes no difference on any day. The adjusted p-value corrects for testing five populations (Benjamini-Hochberg).</p>
     <div id="statistics-table"></div>
     <p class="note" id="statistics-note"></p>
   </section>
