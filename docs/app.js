@@ -191,7 +191,7 @@ function showResponders(data) {
         labels[s.population],
         `${s.responder_mean.toFixed(2)}%`,
         `${s.non_responder_mean.toFixed(2)}%`,
-        `${sign(s.difference)} pp (${sign(s.ci_low)}, ${sign(s.ci_high)})`,
+        `${sign(s.difference)}% (${sign(s.ci_low)}%, ${sign(s.ci_high)}%)`,
         s.p_value.toFixed(4),
         s.q_value.toFixed(4),
         s.significant ? "Yes" : "No",
@@ -207,8 +207,6 @@ function showResponders(data) {
     return block;
   });
   $("statistics-table").replaceChildren(...blocks);
-  $("statistics-note").textContent =
-    "Values are group means; difference is responders minus non-responders in percentage points (pp).";
 }
 
 function showSubsets(data) {

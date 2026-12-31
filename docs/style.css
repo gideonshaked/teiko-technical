@@ -48,7 +48,7 @@ td { white-space: nowrap; }
 tbody tr:hover { background: #f3f7f8; }
 .number { text-align: right; }
 .pager { display: flex; align-items: center; gap: 12px; margin: 12px 0; color: var(--muted); font-size: 0.875rem; }
-.note { margin-top: 12px; color: var(--muted); font-size: 0.875rem; }
+#statistics-table { margin-bottom: 20px; }
 .figure { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 .columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 32px; margin-bottom: 28px; }
 .columns h3 { margin-top: 0; }
