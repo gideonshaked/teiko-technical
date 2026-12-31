@@ -1,6 +1,7 @@
-"""Write docs/data.json, the results that the dashboard page in docs/ displays."""
+"""Write the results that the dashboard page in docs/ displays: data.json and the boxplot."""
 
 import json
+import shutil
 
 from load_data import POPULATIONS, ROOT
 from src import part2_initial_analysis as part2
@@ -26,28 +27,12 @@ def frequency_data():
 
 
 def responder_data():
-    """Boxplot values and test results for each of part3.VIEWS."""
+    """Number of patients in each group and the results of the tests."""
     frequencies = part3.responder_frequencies()
-    views = {}
-    for view in part3.VIEWS:
-        observations = part3.select_view(frequencies, view)
-        views[view] = {
-            "values": {
-                label: {
-                    population: observations.loc[
-                        (observations["response"] == response)
-                        & (observations["population"] == population),
-                        "percentage",
-                    ]
-                    .round(3)
-                    .tolist()
-                    for population in POPULATIONS
-                }
-                for response, label in part3.RESPONSE_LABELS.items()
-            },
-            "statistics": part3.compare_responders(observations).to_dict("records"),
-        }
-    return views
+    return {
+        "patients": frequencies.groupby("response")["subject"].nunique().to_dict(),
+        "statistics": part3.compare_responders(frequencies).to_dict("records"),
+    }
 
 
 def subset_data():
@@ -81,14 +66,13 @@ def subset_data():
 def main():
     data = {
         "populations": [[p, part3.LABELS[p]] for p in POPULATIONS],
-        "colors": part3.COLORS,
-        "title": part3.TITLE,
         "frequencies": frequency_data(),
         "responders": responder_data(),
         "subsets": subset_data(),
         "mean_b_cells": f"{part4.mean_b_cells():.2f}",
     }
     DATA_PATH.write_text(json.dumps(data, separators=(",", ":"), allow_nan=False))
+    shutil.copy(part3.BOXPLOT_PATH, DATA_PATH.parent)
     print(f"Dashboard data: {DATA_PATH.relative_to(ROOT)}")
 
 

@@ -180,61 +180,26 @@ function showFrequencies(data) {
 
 function showResponders(data) {
   const labels = Object.fromEntries(data.populations);
-
-  const update = (view) => {
-    const { values, statistics } = data.responders[view];
-    const traces = Object.entries(values).map(([group, byPopulation]) => ({
-      type: "box",
-      name: group,
-      marker: { color: data.colors[group], size: 4 },
-      x: Object.entries(byPopulation).flatMap(([p, v]) => v.map(() => labels[p])),
-      y: Object.values(byPopulation).flat(),
-    }));
-    const layout = {
-      title: { text: data.title, font: { size: 16 } },
-      boxmode: "group",
-      font: { family: "IBM Plex Sans, system-ui, sans-serif", color: "#16262e" },
-      paper_bgcolor: "transparent",
-      plot_bgcolor: "transparent",
-      margin: { l: 56, r: 8, t: 48, b: 40 },
-      xaxis: { fixedrange: true },
-      yaxis: { title: { text: "Relative frequency (%)" }, rangemode: "tozero", showgrid: false, zeroline: false, showline: true, ticks: "outside" },
-      legend: { title: { text: "Patient group" }, orientation: "h", x: 0.5, xanchor: "center", y: -0.12 },
-    };
-    Plotly.react("boxplot", traces, layout, { responsive: true, displayModeBar: false });
-
-    $("statistics-table").replaceChildren(
-      table(
-        ["Population", "Median, responders (%)", "Median, non-responders (%)", "Mann-Whitney U", "p", "q", "Significant"],
-        statistics.map((s) => [
-          labels[s.population],
-          s.median_responders.toFixed(2),
-          s.median_non_responders.toFixed(2),
-          s.mann_whitney_u,
-          s.p_value.toFixed(3),
-          s.q_value.toFixed(3),
-          s.significant ? "Yes" : "No",
-        ]),
-      ),
-    );
-    const [responders, nonResponders] = Object.values(values).map((v) => v.b_cell.length);
-    $("statistics-note").textContent =
-      `${responders} responders and ${nonResponders} non-responders. ` +
-      "Two-sided Mann-Whitney U tests. The q-values are Benjamini-Hochberg adjusted over the " +
-      "five populations, and a population is significant when q < 0.05.";
-  };
-
-  Object.keys(data.responders).forEach((view, i) => {
-    const input = element("input");
-    input.type = "radio";
-    input.name = "view";
-    input.checked = i === 0;
-    input.onchange = () => update(view);
-    const label = element("label");
-    label.append(input, view);
-    $("views").append(label);
-  });
-  update(Object.keys(data.responders)[0]);
+  const { patients, statistics } = data.responders;
+  $("statistics-table").replaceChildren(
+    table(
+      ["Day", "Population", "Median, responders (%)", "Median, non-responders (%)", "Mann-Whitney U", "p", "q", "Significant"],
+      statistics.map((s) => [
+        `Day ${s.day}`,
+        labels[s.population],
+        s.median_responders.toFixed(2),
+        s.median_non_responders.toFixed(2),
+        s.mann_whitney_u,
+        s.p_value.toFixed(3),
+        s.q_value.toFixed(3),
+        s.significant ? "Yes" : "No",
+      ]),
+    ),
+  );
+  $("statistics-note").textContent =
+    `${patients.yes} responders and ${patients.no} non-responders. Two-sided Mann-Whitney U tests. ` +
+    "The q-values are Benjamini-Hochberg adjusted over the five populations on each day, " +
+    "and a population is significant when q < 0.05.";
 }
 
 function showSubsets(data) {

@@ -18,7 +18,7 @@ Set `PYTHON` if your interpreter has another name, as in `make setup PYTHON=pyth
 
 **<https://gideonshaked.github.io/teiko-technical/>**
 
-It shows the results of Parts 2 to 4, with filters for each.
+It shows the results of Parts 2 to 4, with filters for the samples.
 `make dashboard` serves the same page at <http://localhost:8501>.
 In Codespaces, open port 8501 from the Ports tab.
 
@@ -31,31 +31,34 @@ It holds 52,500 rows, one for each of the five populations in each of the 10,500
 
 ### Part 3: responders and non-responders
 
-**No population differs significantly between responders and non-responders after correction for multiple testing.**
+**No population differs significantly between responders and non-responders, before treatment (day 0) or after two weeks of it (day 14).**
 The comparison covers 331 responders and 325 non-responders, all melanoma patients given miraclib, using PBMC samples only.
 
-| Population | Median, responders (%) | Median, non-responders (%) | Mann-Whitney U | p | q |
-|---|---|---|---|---|---|
-| B cell | 9.67 | 9.84 | 51499 | 0.346 | 0.432 |
-| CD8 T cell | 24.90 | 25.01 | 52591 | 0.622 | 0.622 |
-| CD4 T cell | 30.21 | 29.82 | 59855 | 0.012 | 0.062 |
-| NK cell | 14.74 | 14.96 | 50081 | 0.127 | 0.317 |
-| Monocyte | 19.79 | 20.28 | 51079 | 0.264 | 0.432 |
+| Day | Population | Median, responders (%) | Median, non-responders (%) | Mann-Whitney U | p | q |
+|---|---|---|---|---|---|---|
+| 0 | B cell | 9.79 | 9.76 | 55244 | 0.549 | 0.885 |
+| 0 | CD8 T cell | 24.40 | 24.60 | 52203 | 0.514 | 0.885 |
+| 0 | CD4 T cell | 29.63 | 29.53 | 54414 | 0.796 | 0.885 |
+| 0 | NK cell | 15.00 | 14.89 | 53437 | 0.885 | 0.885 |
+| 0 | Monocyte | 19.61 | 20.29 | 50754 | 0.211 | 0.885 |
+| 14 | B cell | 9.11 | 9.84 | 47849 | 0.014 | 0.072 |
+| 14 | CD8 T cell | 25.08 | 24.56 | 54591 | 0.741 | 0.741 |
+| 14 | CD4 T cell | 30.79 | 30.07 | 58102 | 0.075 | 0.189 |
+| 14 | NK cell | 14.35 | 14.65 | 51347 | 0.315 | 0.525 |
+| 14 | Monocyte | 19.62 | 19.75 | 52676 | 0.647 | 0.741 |
 
-CD4 T cells come closest.
-Responders have slightly more of them, and the unadjusted p-value is below 0.05, but the adjusted value is not.
-The medians are only 0.4 percentage points apart and the groups overlap almost completely in the boxplot, so CD4 T cell frequency alone could not pick out responders.
-At day 0, the only timepoint that could guide a treatment decision, no population shows a difference (every q is 0.89).
-Bob should treat CD4 T cells as a hypothesis to test in another cohort, not as a predictor.
+Day 0 shows whether cell frequencies could predict response before a patient takes the drug.
+They could not: every q is 0.885.
+Day 14 shows whether the groups differ once the drug has had time to act.
+B cells come closest, with a slightly lower frequency in responders (p = 0.014, q = 0.072).
 
 Method:
 
-- Each patient gave three samples, on days 0, 7 and 14. Samples from one patient are not independent, so the main analysis averages them into one value per patient.
-- Each population gets a two-sided Mann-Whitney U test, which does not assume normal data.
-- The q-values are Benjamini-Hochberg adjusted over the five populations, and the threshold is q < 0.05.
+- Each population gets a two-sided Mann-Whitney U test on each of the two days. It tests whether responders tend to rank above or below non-responders, and it does not assume normal data.
+- Each patient has one sample per day, so the observations in a test are independent.
+- The q-values are Benjamini-Hochberg adjusted over the five populations within a day, and the threshold is q < 0.05. The two days answer separate questions, so there is no adjustment across them.
+- Day 7 appears in the boxplot but is not tested.
 
-The same tests on each day separately also find nothing significant.
-The dashboard shows those results.
 `make pipeline` saves the table to `outputs/part3/responder_statistics.csv` and the boxplot to `outputs/part3/responder_boxplot.png`.
 
 ### Part 4: baseline subset
@@ -110,8 +113,8 @@ Many people writing at once would call for a server database such as PostgreSQL,
 | `src/part2_initial_analysis.py` | builds and saves the frequency table |
 | `src/part3_statistical_analysis.py` | runs the statistical tests and draws the boxplot |
 | `src/part4_data_subset_analysis.py` | selects and counts the baseline samples, and averages B cells |
-| `src/dashboard.py` | writes the results from the database to `docs/data.json` |
-| `docs/` | the dashboard page, which displays `data.json` and is hosted on GitHub Pages |
+| `src/dashboard.py` | writes the results from the database to `docs/data.json` and copies the boxplot beside it |
+| `docs/` | the dashboard page, which displays both and is hosted on GitHub Pages |
 
 The dashboard calls the same functions as the pipeline, so the two cannot report different numbers.
 The filtering happens in SQL, and pandas and SciPy handle the statistics.

@@ -29,8 +29,7 @@ button:disabled { color: #98a3a8; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 fieldset { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 8px; padding: 0; border: 0; }
 legend { padding: 0; color: var(--muted); font-size: 0.875rem; }
-#views input { margin: 0 6px 0 0; accent-color: var(--accent); }
-#boxplot { height: 440px; }
+section img { display: block; width: 100%; height: auto; margin-bottom: 20px; }
 .scroll { overflow-x: auto; }
 .tall { height: 480px; overflow-y: auto; border: 1px solid var(--rule); border-radius: 6px; }
 .tall table { min-width: 560px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
