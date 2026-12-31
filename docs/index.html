@@ -23,12 +23,26 @@
 </header>
 <main>
   <section id="part2">
-    <h2>Part 2: Initial analysis</h2>
-    <p>The relative frequency of each cell population in each sample, as a percentage of the sample's total count.</p>
-    <div class="controls">
-      <label>Sample contains <input id="sample-search" type="search" placeholder="sample00042"></label>
+    <h2>Cell frequencies by sample</h2>
+    <form class="controls" id="frequency-filters">
+      <fieldset><legend>Sample number</legend>
+        <input type="number" id="sample-min" min="0" aria-label="Lowest sample number"> to
+        <input type="number" id="sample-max" min="0" aria-label="Highest sample number">
+      </fieldset>
       <label>Population <select id="population"></select></label>
-      <button id="download" type="button">Download these rows as CSV</button>
+      <fieldset><legend>Count</legend>
+        <input type="number" id="count-min" min="0" aria-label="Lowest count"> to
+        <input type="number" id="count-max" min="0" aria-label="Highest count">
+      </fieldset>
+      <fieldset><legend>Percentage</legend>
+        <input type="number" id="percentage-min" min="0" max="100" step="any" aria-label="Lowest percentage"> to
+        <input type="number" id="percentage-max" min="0" max="100" step="any" aria-label="Highest percentage">
+      </fieldset>
+      <button type="reset">Clear filters</button>
+    </form>
+    <div class="summary">
+      <span id="frequency-size" role="status"></span>
+      <button id="download" type="button">Download selected rows as CSV</button>
     </div>
     <div id="frequency-table"></div>
   </section>
