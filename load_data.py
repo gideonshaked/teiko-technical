@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 CSV_PATH = ROOT / "cell-count.csv"
-SCHEMA_PATH = ROOT / "schema.sql"
+SCHEMA_PATH = ROOT / "src" / "schema.sql"
 DB_PATH = ROOT / "cell_counts.db"
 BUILD_PATH = ROOT / "cell_counts.db.tmp"
 

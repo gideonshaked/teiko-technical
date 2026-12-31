@@ -4,11 +4,11 @@ This project loads `cell-count.csv` into SQLite, answers Bob's questions about t
 
 ## Running it
 
-In GitHub Codespaces, or any environment with Python 3.10 or later:
+In GitHub Codespaces, or any environment with Python 3.12 or later:
 
 ```bash
 make setup      # install dependencies
-make pipeline   # build cell_counts.db and write every result to outputs/
+make pipeline   # build cell_counts.db, print the results, save the table and boxplot
 make dashboard  # serve the dashboard on port 8501
 ```
 
@@ -25,24 +25,25 @@ The dashboard has three tabs, one for each of Parts 2 to 4.
 
 ### Part 2: frequency of each cell type
 
-`outputs/frequency_table.csv` holds 52,500 rows, one for each of the five populations in each of the 10,500 samples.
+`make pipeline` writes the table to `outputs/part2/frequency_table.csv`.
+It holds 52,500 rows, one for each of the five populations in each of the 10,500 samples.
 
 ### Part 3: responders and non-responders
 
 **No population differs significantly between responders and non-responders after correction for multiple testing.**
 The comparison covers 331 responders and 325 non-responders, all melanoma patients given miraclib, using PBMC samples only.
 
-| Population | Median, responders (%) | Median, non-responders (%) | AUC | p | q |
+| Population | Median, responders (%) | Median, non-responders (%) | Mann-Whitney U | p | q |
 |---|---|---|---|---|---|
-| B cell | 9.67 | 9.84 | 0.48 | 0.346 | 0.432 |
-| CD8 T cell | 24.90 | 25.01 | 0.49 | 0.622 | 0.622 |
-| CD4 T cell | 30.21 | 29.82 | 0.56 | 0.012 | 0.062 |
-| NK cell | 14.74 | 14.96 | 0.47 | 0.127 | 0.317 |
-| Monocyte | 19.79 | 20.28 | 0.47 | 0.264 | 0.432 |
+| B cell | 9.67 | 9.84 | 51499 | 0.346 | 0.432 |
+| CD8 T cell | 24.90 | 25.01 | 52591 | 0.622 | 0.622 |
+| CD4 T cell | 30.21 | 29.82 | 59855 | 0.012 | 0.062 |
+| NK cell | 14.74 | 14.96 | 50081 | 0.127 | 0.317 |
+| Monocyte | 19.79 | 20.28 | 51079 | 0.264 | 0.432 |
 
 CD4 T cells come closest.
 Responders have slightly more of them, and the unadjusted p-value is below 0.05, but the adjusted value is not.
-The AUC of 0.56 also means that CD4 T cell frequency alone would barely beat a coin toss at picking out responders.
+The medians are only 0.4 percentage points apart and the groups overlap almost completely in the boxplot, so CD4 T cell frequency alone could not pick out responders.
 At day 0, the only timepoint that could guide a treatment decision, no population shows a difference (every q is 0.89).
 Bob should treat CD4 T cells as a hypothesis to test in another cohort, not as a predictor.
 
@@ -51,11 +52,10 @@ Method:
 - Each patient gave three samples, on days 0, 7 and 14. Samples from one patient are not independent, so the main analysis averages them into one value per patient.
 - Each population gets a two-sided Mann-Whitney U test, which does not assume normal data.
 - The q-values are Benjamini-Hochberg adjusted over the five populations, and the threshold is q < 0.05.
-- AUC is the chance that a random responder has a higher frequency than a random non-responder. A value of 0.5 means no separation.
 
 The same tests on each day separately, and on all samples pooled, also find nothing significant.
-Those results are in `outputs/responder_statistics.csv` and in the dashboard.
-The boxplot is `outputs/responder_boxplot.png`.
+The dashboard shows those results.
+`make pipeline` saves the table to `outputs/part3/responder_statistics.csv` and the boxplot to `outputs/part3/responder_boxplot.png`.
 
 ### Part 4: baseline subset
 
@@ -70,11 +70,13 @@ The database holds 656 baseline PBMC samples from melanoma patients given miracl
 | Males | 344 |
 | Females | 312 |
 
+`make pipeline` saves the list of samples and the three sets of counts to `outputs/part4/`.
+
 Male melanoma responders average **10206.15** B cells at day 0, over all treatments and sample types.
 
 ## Database schema
 
-`schema.sql` defines three tables and a view.
+`src/schema.sql` defines three tables and a view.
 
 | Object | One row per | Contents |
 |---|---|---|
@@ -100,10 +102,12 @@ Many people writing at once would call for a server database such as PostgreSQL,
 | File | Role |
 |---|---|
 | `load_data.py` | builds the database from the CSV, using only the standard library |
-| `schema.sql` | tables, indexes and view |
-| `analysis.py` | every query and statistical test, and the script that writes `outputs/` |
-| `figures.py` | draws the boxplot from its CSV in `outputs/` |
-| `dashboard.py` | Streamlit interface |
+| `src/schema.sql` | tables, indexes and view |
+| `src/database.py` | runs a query against the database |
+| `src/part2_initial_analysis.py` | builds and saves the frequency table |
+| `src/part3_statistical_analysis.py` | runs the statistical tests and draws the boxplot |
+| `src/part4_data_subset_analysis.py` | selects and counts the baseline samples, and averages B cells |
+| `src/dashboard.py` | Streamlit interface |
 
-The dashboard calls the same functions in `analysis.py` as the pipeline, so the two cannot report different numbers.
+The dashboard calls the same functions as the pipeline, so the two cannot report different numbers.
 The filtering happens in SQL, and pandas and SciPy handle the statistics.

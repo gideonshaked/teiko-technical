@@ -3,20 +3,23 @@
 import plotly.express as px
 import streamlit as st
 
-import analysis
-from figures import COLORS, LABELS, RESPONSE_LABELS
 from load_data import POPULATIONS
+from src import part2_initial_analysis as part2
+from src import part3_statistical_analysis as part3
+from src import part4_data_subset_analysis as part4
+from src.database import query
+from src.part3_statistical_analysis import COLORS, LABELS, RESPONSE_LABELS
 
 st.set_page_config(page_title="Miraclib trial: immune cell populations", layout="wide")
 
-frequency_table = st.cache_data(analysis.frequency_table)
-responder_frequencies = st.cache_data(analysis.responder_frequencies)
+frequency_table = st.cache_data(part2.frequency_table)
+responder_frequencies = st.cache_data(part3.responder_frequencies)
 
 
 @st.cache_data
 def filter_options(table, column):
     # Both names come from the literals below, never from user input.
-    return analysis.query(f"SELECT DISTINCT {column} FROM {table} ORDER BY {column}")[
+    return query(f"SELECT DISTINCT {column} FROM {table} ORDER BY {column}")[
         column
     ].tolist()
 
@@ -43,35 +46,25 @@ def show_overview():
 
 def show_responders():
     st.subheader("Responders and non-responders: melanoma, miraclib, PBMC")
-    view = st.radio("Observations compared", list(analysis.VIEWS), horizontal=True)
-    observations = analysis.select_view(responder_frequencies(), view)
-    statistics = analysis.compare_responders(observations)
+    view = st.radio("Observations compared", list(part3.VIEWS), horizontal=True)
+    observations = part3.select_view(responder_frequencies(), view)
+    statistics = part3.compare_responders(observations)
 
-    significant = statistics.loc[statistics["significant"], "population"].map(LABELS)
-    if len(significant):
-        st.markdown(f"Significant at q < {analysis.ALPHA}: {', '.join(significant)}.")
-    else:
-        best = statistics.loc[statistics["p_value"].idxmin()]
-        st.markdown(
-            f"No population differs significantly at q < {analysis.ALPHA}. "
-            f"The smallest p-value is for {LABELS[best['population']]} "
-            f"(p = {best['p_value']:.3f}, q = {best['q_value']:.3f}, AUC = {best['auc']:.2f})."
-        )
-    if view == analysis.ALL_SAMPLES:
+    if view == part3.ALL_SAMPLES:
         st.warning(
             "Each patient contributes three samples here, so the observations are not "
             "independent and these p-values are not reliable."
         )
 
     plotted = observations.assign(
-        Response=observations["response"].map(RESPONSE_LABELS),
+        group=observations["response"].map(RESPONSE_LABELS),
         Population=observations["population"].map(LABELS),
     )
     fig = px.box(
-        plotted, x="Population", y="percentage", color="Response",
-        category_orders={"Population": list(LABELS.values()), "Response": list(COLORS)},
+        plotted, x="Population", y="percentage", color="group",
+        category_orders={"Population": list(LABELS.values()), "group": list(COLORS)},
         color_discrete_map=COLORS, hover_data=["subject"],
-        labels={"percentage": "Relative frequency (%)", "Population": ""},
+        labels={"percentage": "Relative frequency (%)", "Population": "", "group": "Patient group"},
     )
     fig.update_yaxes(rangemode="tozero", showgrid=False)
     fig.update_layout(legend={"orientation": "h", "y": -0.12, "x": 0.5, "xanchor": "center"})
@@ -86,10 +79,11 @@ def show_responders():
             if statistics[c].dtype == float
         },
     )
+    patients = observations.groupby("response")["subject"].nunique()
     st.caption(
-        "Two-sided Mann-Whitney U tests, with q-values from the Benjamini-Hochberg adjustment "
-        "over the five populations. Medians are percentages. AUC is the chance that a random "
-        "responder has a higher frequency than a random non-responder, and 0.5 means no separation."
+        f"{patients['yes']} responders and {patients['no']} non-responders. Medians are "
+        "percentages. Two-sided Mann-Whitney U tests, with q-values from the "
+        "Benjamini-Hochberg adjustment over the five populations."
     )
 
 
@@ -106,28 +100,20 @@ def show_subsets():
     for box, (label, table, column, default) in zip(st.columns(4), filters):
         options = filter_options(table, column)
         chosen.append(box.selectbox(label, options, index=options.index(default)))
-    subset = analysis.subset_samples(*chosen)
+    subset = part4.subset_samples(*chosen)
 
     if subset.empty:
         st.info("No samples match these filters.")
     else:
-        summary = analysis.subset_summary(subset)
         st.metric("Samples", f"{len(subset):,}")
-        titles = {
-            "project": "Samples per project",
-            "response": "Subjects by response",
-            "sex": "Subjects by sex",
-        }
-        for box, (column, title) in zip(st.columns(3), titles.items()):
-            box.markdown(title)
-            box.dataframe(
-                summary.loc[summary["grouped_by"] == column, ["group", "n"]], hide_index=True
-            )
+        for box, (name, group, counted) in zip(st.columns(3), part4.COUNTS):
+            box.markdown(name.replace("_", " ").capitalize())
+            box.dataframe(part4.count_by(subset, group, counted), hide_index=True)
         st.dataframe(subset, hide_index=True)
 
     st.metric(
         "Mean B cell count at day 0, male melanoma responders, all treatments and sample types",
-        f"{analysis.mean_b_cells():.2f}",
+        f"{part4.mean_b_cells():.2f}",
     )
 
 
