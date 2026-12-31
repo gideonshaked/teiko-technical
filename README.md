@@ -37,3 +37,5 @@ Override the interpreter with `PYTHON=python3` if needed (e.g., `make setup PYTH
 | `outputs/part3/responder_boxplot.png` | Responder vs. non-responder relative frequency boxplots across days 0, 7, and 14 |
 | `outputs/part4/` | Baseline melanoma PBMC miraclib subset CSV and project, response, and sex summary counts |
 | `docs/data.json`, `docs/responder_boxplot.png` | Static assets backing the dashboard |
+
+Because GitHub Pages serves `docs/` directly without running `make`, re-run `make pipeline` before committing and pushing whenever `cell-count.csv`, `src/schema.sql`, or Python analysis code changes.
