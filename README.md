@@ -7,12 +7,12 @@ This project loads `cell-count.csv` into SQLite, answers Bob's questions about t
 In GitHub Codespaces, or any environment with Python 3.12 or later:
 
 ```bash
-make setup      # install dependencies
+make setup      # install dependencies into .venv
 make pipeline   # build cell_counts.db, print the results, save them to outputs/
 make dashboard  # serve the dashboard on port 8501
 ```
 
-Set `PYTHON` if your interpreter has another name, as in `make pipeline PYTHON=python3`.
+Set `PYTHON` if your interpreter has another name, as in `make setup PYTHON=python3`.
 
 ## Dashboard
 
